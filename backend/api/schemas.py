@@ -64,6 +64,16 @@ class JobSummary(BaseModel):
     job_number: str | None = None
 
 
+class UsageOut(BaseModel):
+    """How much of the user's fair share is used. Shown on the profile menu."""
+
+    used_today: int  # jobs started in the last 24 hours
+    daily_limit: int
+    active: int  # jobs queued or running right now
+    max_active: int
+    next_slot_at: datetime | None = None  # only when the daily limit is reached: when one slot frees up
+
+
 class JobOut(JobSummary):
     """Full version: the result and error too."""
 

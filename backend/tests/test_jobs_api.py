@@ -3,6 +3,8 @@
 Note: TestClient runs background tasks before it returns, so right after POST the job is finished.
 """
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy.orm import Session
 
@@ -98,6 +100,41 @@ def test_daily_limit(client, user, fake_llm, monkeypatch):
     assert client.post("/jobs", json=JD, headers=user).status_code == 202
     assert client.post("/jobs", json=JD, headers=user).status_code == 202
     assert client.post("/jobs", json=JD, headers=user).status_code == 429
+
+
+def test_usage_needs_login(client):
+    assert client.get("/jobs/usage").status_code == 401
+
+
+def test_usage_counts_my_jobs_only(client, user, fake_llm, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "max_jobs_per_day", 2)
+
+    assert client.get("/jobs/usage", headers=user).json() == {
+        "used_today": 0,
+        "daily_limit": 2,
+        "active": 0,
+        "max_active": settings.max_active_jobs_per_user,
+        "next_slot_at": None,
+    }
+
+    client.post("/jobs", json=JD, headers=user)
+    other = register_and_login(client, email="other@example.com")
+    assert client.get("/jobs/usage", headers=user).json()["used_today"] == 1
+    assert client.get("/jobs/usage", headers=other).json()["used_today"] == 0
+
+
+def test_usage_says_when_a_slot_frees_up(client, user, fake_llm, monkeypatch):
+    monkeypatch.setattr(get_settings(), "max_jobs_per_day", 1)
+    job_id = client.post("/jobs", json=JD, headers=user).json()["id"]
+    # SQLite hands back times without a timezone; they are stored as UTC
+    created_at = client.get(f"/jobs/{job_id}", headers=user).json()["created_at"]
+    created = datetime.fromisoformat(created_at).replace(tzinfo=UTC)
+
+    usage = client.get("/jobs/usage", headers=user).json()
+    assert usage["used_today"] == 1
+    # the oldest job in the 24-hour window leaves it exactly one day after it was created
+    assert datetime.fromisoformat(usage["next_slot_at"]) == created + timedelta(days=1)
 
 
 def test_restart_marks_unfinished_jobs_failed(client, user):

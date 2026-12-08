@@ -1,4 +1,4 @@
-import type { CareerBank, Job, JobSummary } from '../types';
+import type { CareerBank, Job, JobSummary, Usage } from '../types';
 
 export const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
@@ -135,6 +135,10 @@ export async function getJob(id: string): Promise<Job> {
 
 export async function listJobs(): Promise<JobSummary[]> {
   return (await request('/jobs?limit=50')).json();
+}
+
+export async function getUsage(): Promise<Usage> {
+  return (await request('/jobs/usage')).json();
 }
 
 export async function deleteJob(id: string): Promise<void> {

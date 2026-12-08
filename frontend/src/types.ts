@@ -65,6 +65,16 @@ export interface JobSummary {
   job_number: string | null;
 }
 
+/** How much of the user's fair share is used (GET /jobs/usage). The daily limit is a rolling 24 hours. */
+export interface Usage {
+  used_today: number;
+  daily_limit: number;
+  active: number;
+  max_active: number;
+  /** Only set when the daily limit is reached: when the next slot frees up (ISO time). */
+  next_slot_at: string | null;
+}
+
 export interface TailorResult {
   analysis: { job_title: string; company?: string; job_number?: string; responsibilities: string[]; keywords: string[] };
   resume: {

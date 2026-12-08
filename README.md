@@ -81,6 +81,7 @@ docker compose up --build         # open http://localhost:8000/docs
 | POST | `/career-bank/import` | upload a resume (.pdf/.tex/.txt/.md), get a career bank back (not saved) |
 | PUT / GET | `/career-bank` | save / read your career bank |
 | POST | `/jobs` | start tailoring, `{"job_description": "..."}` → 202 + job id |
+| GET | `/jobs/usage` | your jobs used in the last 24 hours, and your limits (shown in the profile menu) |
 | GET | `/jobs/{id}` | status + result (`queued` → `running` → `done` / `failed`) |
 | GET | `/jobs/{id}/tex`, `/jobs/{id}/pdf` | download |
 | GET / DELETE | `/jobs`, `/jobs/{id}` | list / delete |
